@@ -169,7 +169,8 @@ public class PrivateBank implements Bank {
      * {@inheritDoc}
      * Geprüft wird in dieser Reihenfolge: Konto vorhanden, keine Duplikate in der
      * Liste, alle Transaktionen gültig. Erst danach wird das Konto angelegt, damit
-     * bei einem Fehler kein halb befülltes Konto zurückbleibt. Gespeichert wird eine
+     * bei einem Fehler kein halb befülltes Konto zurückbleibt. Gespeichert wird
+     * eine
      * Kopie der übergebenen Liste.
      *
      * @throws AccountAlreadyExistsException    wenn das Konto schon existiert
@@ -238,7 +239,8 @@ public class PrivateBank implements Bank {
      * {@inheritDoc}
      *
      * @throws AccountDoesNotExistException     wenn das Konto nicht existiert
-     * @throws TransactionDoesNotExistException wenn die Transaktion nicht im Konto ist
+     * @throws TransactionDoesNotExistException wenn die Transaktion nicht im Konto
+     *                                          ist
      */
     @Override
     public void removeTransaction(String account, Transaction transaction)

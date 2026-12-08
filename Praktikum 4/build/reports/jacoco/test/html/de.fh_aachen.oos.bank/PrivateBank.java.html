@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrivateBank.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">P4</a> &gt; <a href="index.source.html" class="el_package">de.fh_aachen.oos.bank</a> &gt; <span class="el_source">PrivateBank.java</span></div><h1>PrivateBank.java</h1><pre class="source lang-java linenums">package de.fh_aachen.oos.bank;
+
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.reflect.TypeToken;
+
+import de.fh_aachen.oos.bank.exception.AccountAlreadyExistsException;
+import de.fh_aachen.oos.bank.exception.AccountDoesNotExistException;
+import de.fh_aachen.oos.bank.exception.TransactionAlreadyExistException;
+import de.fh_aachen.oos.bank.exception.TransactionAttributeException;
+import de.fh_aachen.oos.bank.exception.TransactionDoesNotExistException;
+
+/**
+ * Eine private Bank, die Konten mit ihren Transaktionen verwaltet.
+ * Die Bank hat einen Namen und zwei Zinssätze, die bei {@link Payment}s
+ * als Ein- und Auszahlungszins verwendet werden.
+ * Der Kontostand wird in {@link #getAccountBalance(String)} über
+ * {@link Transaction#calculate()} berechnet. {@link IncomingTransfer} und
+ * {@link OutgoingTransfer} liefern dabei schon das richtige Vorzeichen.
+ * &lt;p&gt;
+ * Alle Konten werden im Ordner {@link #getDirectoryName() directoryName} als
+ * JSON-Dateien persistiert, eine Datei pro Konto ({@code &lt;Konto&gt;.json}).
+ * Beim Erzeugen der Bank werden vorhandene Konten eingelesen
+ * ({@link #readAccounts()}), nach jeder Änderung eines Kontos wird die Datei
+ * des Kontos neu geschrieben ({@link #writeAccount(String)}). Dadurch sind die
+ * Konten im Objekt und im Dateisystem immer identisch.
+ *
+ * @author Chakour Bouraima
+ * @see Bank
+ * @see Transaction
+ * @see PrivateBankAlt
+ * @see TransactionSerializer
+ */
+public class PrivateBank implements Bank {
+
+    /** Dateiendung der gespeicherten Konten. */
+    private static final String FILE_EXTENSION = &quot;.json&quot;;
+
+    /** Gson mit dem Custom (De-)Serializer für Transaktionen, formatierte Ausgabe. */
+<span class="fc" id="L48">    private static final Gson GSON = new GsonBuilder()</span>
+<span class="fc" id="L49">            .registerTypeAdapter(Transaction.class, new TransactionSerializer())</span>
+<span class="fc" id="L50">            .setPrettyPrinting()</span>
+<span class="fc" id="L51">            .create();</span>
+
+    /** Typ einer Liste von Transaktionen, damit Gson den Elementtyp kennt. */
+<span class="fc" id="L54">    private static final Type TRANSACTION_LIST_TYPE = new TypeToken&lt;List&lt;Transaction&gt;&gt;() {</span>
+<span class="fc" id="L55">    }.getType();</span>
+
+    /** Name der Bank. */
+    private String name;
+    /** Zinssatz für Einzahlungen, 0 bis 1. */
+    private double incomingInterest;
+    /** Zinssatz für Auszahlungen, 0 bis 1. */
+    private double outcomingInterest;
+    /**
+     * Ordner (relativer oder absoluter Pfad), in dem die Konten als JSON-Dateien
+     * gespeichert werden.
+     */
+    private String directoryName;
+
+    // Wird direkt bei der Definition erzeugt, nicht im Konstruktor
+    /** Ordnet jedem Konto (Name) die Liste seiner Transaktionen zu. */
+<span class="fc" id="L71">    private Map&lt;String, List&lt;Transaction&gt;&gt; accountsToTransaction = new HashMap&lt;&gt;();</span>
+
+    // ---------- Konstruktoren ----------
+    /**
+     * Erzeugt eine Bank und liest alle Konten ein, die schon im Ordner
+     * {@code directoryName} gespeichert sind. Existiert der Ordner nicht, wird er
+     * angelegt und die Bank startet ohne Konten.
+     *
+     * @param name              Name der Bank
+     * @param incomingInterest  Zinssatz für Einzahlungen (0 bis 1)
+     * @param outcomingInterest Zinssatz für Auszahlungen (0 bis 1)
+     * @param directoryName     Ordner, in dem die Konten gespeichert werden
+     *                          (relativer oder absoluter Pfad)
+     * @throws IOException wenn der Ordner nicht angelegt oder eine Datei nicht
+     *                     gelesen werden kann
+     */
+    public PrivateBank(String name, double incomingInterest, double outcomingInterest, String directoryName)
+<span class="fc" id="L88">            throws IOException {</span>
+<span class="fc" id="L89">        setName(name);</span>
+<span class="fc" id="L90">        setIncomingInterest(incomingInterest);</span>
+<span class="fc" id="L91">        setOutcomingInterest(outcomingInterest);</span>
+<span class="fc" id="L92">        this.directoryName = directoryName;</span>
+<span class="fc" id="L93">        readAccounts();</span>
+<span class="fc" id="L94">    }</span>
+
+    // Gleicher Ordner -&gt; die Konten werden aus dem Dateisystem eingelesen
+    /**
+     * Copy-Konstruktor. Kopiert Name, beide Zinssätze und den Ordner. Die Konten
+     * werden aus dem Ordner eingelesen, sie stimmen also mit den Konten von
+     * {@code other} überein.
+     *
+     * @param other die Bank, die kopiert wird
+     * @throws IOException wenn die gespeicherten Konten nicht gelesen werden können
+     */
+    public PrivateBank(PrivateBank other) throws IOException {
+<span class="fc" id="L106">        this(other.getName(), other.getIncomingInterest(), other.getOutcomingInterest(),</span>
+<span class="fc" id="L107">                other.getDirectoryName());</span>
+<span class="fc" id="L108">    }</span>
+
+    // ---------- Getter ----------
+    /**
+     * Liefert den Namen der Bank.
+     *
+     * @return der Name
+     */
+    public String getName() {
+<span class="fc" id="L117">        return name;</span>
+    }
+
+    /**
+     * Liefert den Zinssatz für Einzahlungen.
+     *
+     * @return der Zinssatz für Einzahlungen
+     */
+    public double getIncomingInterest() {
+<span class="fc" id="L126">        return incomingInterest;</span>
+    }
+
+    /**
+     * Liefert den Zinssatz für Auszahlungen.
+     *
+     * @return der Zinssatz für Auszahlungen
+     */
+    public double getOutcomingInterest() {
+<span class="fc" id="L135">        return outcomingInterest;</span>
+    }
+
+    /**
+     * Liefert den Ordner, in dem die Konten gespeichert werden.
+     *
+     * @return der Ordner (relativer oder absoluter Pfad)
+     */
+    public String getDirectoryName() {
+<span class="fc" id="L144">        return directoryName;</span>
+    }
+
+    // ---------- Setter ----------
+    /**
+     * Setzt den Namen der Bank.
+     *
+     * @param name neuer Name
+     */
+    public void setName(String name) {
+<span class="fc" id="L154">        this.name = name;</span>
+<span class="fc" id="L155">    }</span>
+
+    /**
+     * Setzt den Zinssatz für Einzahlungen.
+     *
+     * @param incomingInterest neuer Zinssatz (0 bis 1)
+     */
+    public void setIncomingInterest(double incomingInterest) {
+<span class="fc" id="L163">        this.incomingInterest = incomingInterest;</span>
+<span class="fc" id="L164">    }</span>
+
+    /**
+     * Setzt den Zinssatz für Auszahlungen.
+     *
+     * @param outcomingInterest neuer Zinssatz (0 bis 1)
+     */
+    public void setOutcomingInterest(double outcomingInterest) {
+<span class="fc" id="L172">        this.outcomingInterest = outcomingInterest;</span>
+<span class="fc" id="L173">    }</span>
+
+    // ---------- Ausgabe ----------
+    /**
+     * Textdarstellung mit Name, Zinssätzen, Ordner und allen Konten.
+     *
+     * @return String mit allen Attributen
+     */
+    @Override
+    public String toString() {
+<span class="fc" id="L183">        return &quot;PrivateBank: name: &quot; + name</span>
+                + &quot;, incomingInterest: &quot; + incomingInterest
+                + &quot;, outcomingInterest: &quot; + outcomingInterest
+                + &quot;, directoryName: &quot; + directoryName
+                + &quot;, accountsToTransaction: &quot; + accountsToTransaction;
+    }
+
+    // ---------- Vergleich ----------
+    /**
+     * Vergleicht alle Attribute, auch den Ordner und die Konten mit ihren
+     * Transaktionen.
+     *
+     * @param obj das Objekt, mit dem verglichen wird
+     * @return {@code true}, wenn alle Attribute gleich sind, sonst {@code false}
+     */
+    @Override
+    public boolean equals(Object obj) {
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        if (this == obj) {</span>
+<span class="fc" id="L201">            return true;</span>
+        }
+<span class="fc bfc" id="L203" title="All 4 branches covered.">        if (obj == null || getClass() != obj.getClass()) {</span>
+<span class="fc" id="L204">            return false;</span>
+        }
+<span class="fc" id="L206">        PrivateBank other = (PrivateBank) obj;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        return Objects.equals(name, other.name)</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                &amp;&amp; Double.compare(incomingInterest, other.incomingInterest) == 0</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                &amp;&amp; Double.compare(outcomingInterest, other.outcomingInterest) == 0</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">                &amp;&amp; Objects.equals(directoryName, other.directoryName)</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">                &amp;&amp; Objects.equals(accountsToTransaction, other.accountsToTransaction);</span>
+    }
+
+    // ---------- Methoden aus dem Interface Bank ----------
+    /**
+     * {@inheritDoc}
+     * Das neue, leere Konto wird sofort gespeichert.
+     *
+     * @throws AccountAlreadyExistsException wenn das Konto schon existiert
+     * @throws IOException                   wenn das Konto nicht gespeichert werden kann
+     */
+    @Override
+    public void createAccount(String account) throws AccountAlreadyExistsException, IOException {
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (accountsToTransaction.containsKey(account)) {</span>
+<span class="fc" id="L225">            throw new AccountAlreadyExistsException(&quot;Account &quot; + account + &quot; Existiert bereits&quot;);</span>
+        }
+<span class="fc" id="L227">        accountsToTransaction.put(account, new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L228">        writeAccount(account);</span>
+<span class="fc" id="L229">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Geprüft wird in dieser Reihenfolge: Konto vorhanden, keine Duplikate in der
+     * Liste, alle Transaktionen gültig. Erst danach wird das Konto angelegt, damit
+     * bei einem Fehler kein halb befülltes Konto zurückbleibt. Gespeichert wird
+     * eine Kopie der übergebenen Liste, anschließend wird das Konto gespeichert.
+     *
+     * @throws AccountAlreadyExistsException    wenn das Konto schon existiert
+     * @throws TransactionAlreadyExistException wenn die Liste Duplikate enthält
+     * @throws TransactionAttributeException    wenn eine Transaktion ungültig ist
+     * @throws IOException                      wenn das Konto nicht gespeichert werden kann
+     * @see Transaction#valid()
+     */
+    @Override
+    public void createAccount(String account, List&lt;Transaction&gt; transactions)
+            throws AccountAlreadyExistsException, TransactionAlreadyExistException, TransactionAttributeException,
+            IOException {
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (accountsToTransaction.containsKey(account)) {</span>
+<span class="fc" id="L249">            throw new AccountAlreadyExistsException(&quot;Account &quot; + account + &quot; Existiert bereits&quot;);</span>
+        }
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        for (int i = 0; i &lt; transactions.size(); i++) {</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            if (transactions.subList(0, i).contains(transactions.get(i))) {</span>
+<span class="fc" id="L253">                throw new TransactionAlreadyExistException(&quot;in deiner befinden sich doplikate&quot;);</span>
+            }
+        }
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        for (Transaction t : transactions) {</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (!t.valid()) {</span>
+<span class="fc" id="L258">                throw new TransactionAttributeException(t.toString() + &quot;ist nicht gültig&quot;);</span>
+            }
+
+<span class="fc" id="L261">        }</span>
+<span class="fc" id="L262">        accountsToTransaction.put(account, new ArrayList&lt;&gt;(transactions));</span>
+<span class="fc" id="L263">        writeAccount(account);</span>
+<span class="fc" id="L264">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Bei einer {@link Payment} werden vor den Prüfungen die Zinssätze der Bank
+     * übernommen, die Zinssätze der übergebenen Payment werden also überschrieben.
+     * Nach dem Hinzufügen wird das Konto gespeichert.
+     *
+     * @throws TransactionAlreadyExistException wenn die Transaktion schon existiert
+     * @throws AccountDoesNotExistException     wenn das Konto nicht existiert
+     * @throws TransactionAttributeException    wenn die Transaktion ungültig ist
+     * @throws IOException                      wenn das Konto nicht gespeichert werden kann
+     * @see Transaction#valid()
+     */
+    @Override
+    public void addTransaction(String account, Transaction transaction)
+            throws TransactionAlreadyExistException, AccountDoesNotExistException, TransactionAttributeException,
+            IOException {
+<span class="fc" id="L282">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (!accountsToTransaction.containsKey(account)) {</span>
+<span class="fc" id="L284">            throw new AccountDoesNotExistException(&quot;Account &quot; + account + &quot; Existiert nicht&quot;);</span>
+        }
+
+        // Bei Payments gelten die Zinssätze der Bank
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        if (transaction instanceof Payment payment) {</span>
+<span class="fc" id="L289">            payment.setIncomingInterest(incomingInterest);</span>
+<span class="fc" id="L290">            payment.setOutgoingInterest(outcomingInterest);</span>
+        }
+
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        if (translist.contains(transaction)) {</span>
+<span class="fc" id="L294">            throw new TransactionAlreadyExistException(&quot;transaction ist bereits vorhanden&quot;);</span>
+        }
+
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (!transaction.valid()) {</span>
+<span class="fc" id="L298">            throw new TransactionAttributeException(transaction.toString() + &quot; ist nicht gültig&quot;);</span>
+        }
+
+<span class="fc" id="L301">        accountsToTransaction.get(account).add(transaction);</span>
+<span class="fc" id="L302">        writeAccount(account);</span>
+<span class="fc" id="L303">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Nach dem Entfernen wird das Konto gespeichert.
+     *
+     * @throws AccountDoesNotExistException     wenn das Konto nicht existiert
+     * @throws TransactionDoesNotExistException wenn die Transaktion nicht im Konto
+     *                                          ist
+     * @throws IOException                      wenn das Konto nicht gespeichert werden kann
+     */
+    @Override
+    public void removeTransaction(String account, Transaction transaction)
+            throws AccountDoesNotExistException, TransactionDoesNotExistException, IOException {
+<span class="fc" id="L317">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        if (!accountsToTransaction.containsKey(account)) {</span>
+<span class="fc" id="L319">            throw new AccountDoesNotExistException(&quot;Account &quot; + account + &quot; Existiert nicht&quot;);</span>
+        }
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        if (!translist.contains(transaction)) {</span>
+<span class="fc" id="L322">            throw new TransactionDoesNotExistException(&quot;transaction existiert nicht&quot;);</span>
+        }
+
+<span class="fc" id="L325">        accountsToTransaction.get(account).remove(transaction);</span>
+<span class="fc" id="L326">        writeAccount(account);</span>
+<span class="fc" id="L327">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Bei einem unbekannten Konto ist das Ergebnis {@code false}.
+     */
+    @Override
+    public boolean containsTransaction(String account, Transaction transaction) {
+<span class="fc" id="L335">        return getTransactions(account).contains(transaction);</span>
+    }
+
+    // Variante 1: Incoming-/OutgoingTransfer liefern über calculate() schon das
+    // richtige Vorzeichen, deshalb reicht hier eine einfache Summe
+    /**
+     * {@inheritDoc}
+     * Summiert die berechneten Beträge aller Transaktionen des Kontos. Das
+     * Vorzeichen von Überweisungen kommt aus {@link IncomingTransfer} (Empfang,
+     * positiv) und {@link OutgoingTransfer} (Sendung, negativ), es ist keine
+     * Unterscheidung mit {@code instanceof} nötig.
+     *
+     * @see Transaction#calculate()
+     */
+    @Override
+    public double getAccountBalance(String account) {
+<span class="fc" id="L351">        double balance = 0;</span>
+<span class="fc bfc" id="L352" title="All 2 branches covered.">        for (Transaction t : getTransactions(account)) {</span>
+<span class="fc" id="L353">            balance += t.calculate();</span>
+<span class="fc" id="L354">        }</span>
+<span class="fc" id="L355">        return balance;</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Es wird eine Kopie der Liste zurückgegeben, damit die interne Liste von
+     * außen nicht verändert werden kann. Bei einem unbekannten Konto ist die
+     * Liste leer.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactions(String account) {
+<span class="fc" id="L366">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">        if (translist == null) {</span>
+<span class="fc" id="L368">            return new ArrayList&lt;&gt;();</span>
+        }
+<span class="fc" id="L370">        return new ArrayList&lt;&gt;(translist);</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Sortiert wird nach dem berechneten Betrag ({@link Transaction#calculate()}),
+     * die interne Liste bleibt unverändert.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactionsSorted(String account, boolean asc) {
+<span class="fc" id="L380">        List&lt;Transaction&gt; sorted = getTransactions(account);</span>
+<span class="fc" id="L381">        Comparator&lt;Transaction&gt; byAmount = Comparator.comparingDouble(Transaction::calculate);</span>
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        sorted.sort(asc ? byAmount : byAmount.reversed());</span>
+<span class="fc" id="L383">        return sorted;</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Maßgeblich ist das Vorzeichen des berechneten Betrags
+     * ({@link Transaction#calculate()}). Ein Betrag von 0 zählt als positiv.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactionsByType(String account, boolean positive) {
+<span class="fc" id="L393">        List&lt;Transaction&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L394" title="All 2 branches covered.">        for (Transaction t : getTransactions(account)) {</span>
+<span class="fc bfc" id="L395" title="All 4 branches covered.">            if (positive == (t.calculate() &gt;= 0)) {</span>
+<span class="fc" id="L396">                result.add(t);</span>
+            }
+<span class="fc" id="L398">        }</span>
+<span class="fc" id="L399">        return result;</span>
+    }
+
+    // ---------- Persistierung ----------
+    /**
+     * Liest alle Konten aus dem Ordner {@link #getDirectoryName() directoryName}
+     * und legt sie in {@code accountsToTransaction} ab. Jede Datei
+     * {@code &lt;Konto&gt;.json} enthält die Transaktionen eines Kontos, der Dateiname
+     * ohne Endung ist der Name des Kontos. Existiert der Ordner noch nicht, wird
+     * er angelegt.
+     *
+     * @throws IOException wenn der Ordner nicht angelegt, eine Datei nicht gelesen
+     *                     oder ihr Inhalt nicht deserialisiert werden kann
+     * @see TransactionSerializer
+     */
+    private void readAccounts() throws IOException {
+<span class="fc" id="L415">        Path directory = Path.of(directoryName);</span>
+<span class="fc" id="L416">        Files.createDirectories(directory);</span>
+<span class="fc" id="L417">        try (DirectoryStream&lt;Path&gt; files = Files.newDirectoryStream(directory, &quot;*&quot; + FILE_EXTENSION)) {</span>
+<span class="fc bfc" id="L418" title="All 2 branches covered.">            for (Path file : files) {</span>
+<span class="fc" id="L419">                String fileName = file.getFileName().toString();</span>
+<span class="fc" id="L420">                String account = fileName.substring(0, fileName.length() - FILE_EXTENSION.length());</span>
+                List&lt;Transaction&gt; transactions;
+                try {
+<span class="fc" id="L423">                    transactions = GSON.fromJson(Files.readString(file), TRANSACTION_LIST_TYPE);</span>
+<span class="fc" id="L424">                } catch (JsonParseException e) {</span>
+<span class="fc" id="L425">                    throw new IOException(&quot;Datei &quot; + file + &quot; enthält kein gültiges Konto&quot;, e);</span>
+<span class="fc" id="L426">                }</span>
+<span class="fc" id="L427">                accountsToTransaction.put(account,</span>
+<span class="fc bfc" id="L428" title="All 2 branches covered.">                        transactions == null ? new ArrayList&lt;&gt;() : new ArrayList&lt;&gt;(transactions));</span>
+<span class="fc" id="L429">            }</span>
+        }
+<span class="fc" id="L431">    }</span>
+
+    /**
+     * Speichert das angegebene Konto als {@code &lt;Konto&gt;.json} im Ordner
+     * {@link #getDirectoryName() directoryName}. Die Transaktionen werden mit
+     * dem {@link TransactionSerializer} serialisiert, eine vorhandene Datei wird
+     * überschrieben.
+     *
+     * @param account das Konto, das gespeichert wird
+     * @throws IOException wenn die Datei nicht geschrieben werden kann
+     * @see TransactionSerializer
+     */
+    private void writeAccount(String account) throws IOException {
+<span class="fc" id="L444">        Path directory = Path.of(directoryName);</span>
+<span class="fc" id="L445">        Files.createDirectories(directory);</span>
+<span class="fc" id="L446">        String json = GSON.toJson(accountsToTransaction.get(account), TRANSACTION_LIST_TYPE);</span>
+<span class="fc" id="L447">        Files.writeString(directory.resolve(account + FILE_EXTENSION), json);</span>
+<span class="fc" id="L448">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

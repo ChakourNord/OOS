@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Transfer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">P4</a> &gt; <a href="index.source.html" class="el_package">de.fh_aachen.oos.bank</a> &gt; <span class="el_source">Transfer.java</span></div><h1>Transfer.java</h1><pre class="source lang-java linenums">package de.fh_aachen.oos.bank;
+
+/**
+ * Repräsentiert eine Überweisung von {@code sender} an {@code recipient}.
+ * Erlaubt sind nur positive Beträge, Zinsen fallen nicht an.
+ *
+ * @author Chakour Bouraima
+ * @see Transaction
+ * @see Payment
+ */
+public class Transfer extends Transaction {
+
+    // date, amount, description stehen jetzt in Transaction
+    /** Absender der Überweisung. */
+    private String sender;
+    /** Empfänger der Überweisung. */
+    private String recipient;
+
+    // 1. Konstruktor: date, amount, description (sender/recipient bleiben null)
+    /**
+     * Erzeugt einen Transfer ohne Sender und Empfänger.
+     *
+     * @param date        Datum im Format DD.MM.YYYY
+     * @param amount      Betrag (nur positiv)
+     * @param description Beschreibung
+     */
+    public Transfer(String date, double amount, String description) {
+<span class="fc" id="L28">        super(date, amount, description);</span>
+<span class="fc" id="L29">    }</span>
+
+    // 2. Konstruktor: alle Attribute, nutzt Konstruktor 1 wieder
+    /**
+     * Erzeugt einen Transfer mit allen Attributen.
+     *
+     * @param date        Datum im Format DD.MM.YYYY
+     * @param amount      Betrag (nur positiv)
+     * @param description Beschreibung
+     * @param sender      Absender
+     * @param recipient   Empfänger
+     */
+    public Transfer(String date, double amount, String description,
+            String sender, String recipient) {
+<span class="fc" id="L43">        this(date, amount, description);</span>
+<span class="fc" id="L44">        setSender(sender);</span>
+<span class="fc" id="L45">        setRecipient(recipient);</span>
+<span class="fc" id="L46">    }</span>
+
+    // 3. Copy-Konstruktor: super(other) kopiert die gemeinsamen Attribute
+    /**
+     * Copy-Konstruktor.
+     *
+     * @param other der Transfer, der kopiert wird
+     */
+    public Transfer(Transfer other) {
+<span class="fc" id="L55">        super(other);</span>
+<span class="fc" id="L56">        setSender(other.getSender());</span>
+<span class="fc" id="L57">        setRecipient(other.getRecipient());</span>
+<span class="fc" id="L58">    }</span>
+
+    // ---------- Getter ----------
+    /**
+     * Liefert den Absender.
+     *
+     * @return der Absender
+     */
+    public String getSender() {
+<span class="fc" id="L67">        return sender;</span>
+    }
+
+    /**
+     * Liefert den Empfänger.
+     *
+     * @return der Empfänger
+     */
+    public String getRecipient() {
+<span class="fc" id="L76">        return recipient;</span>
+    }
+
+    // ---------- Setter ----------
+    /**
+     * Setzt den Absender.
+     *
+     * @param sender neuer Absender
+     */
+    public void setSender(String sender) {
+<span class="fc" id="L86">        this.sender = sender;</span>
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * Setzt den Empfänger.
+     *
+     * @param recipient neuer Empfänger
+     */
+    public void setRecipient(String recipient) {
+<span class="fc" id="L95">        this.recipient = recipient;</span>
+<span class="fc" id="L96">    }</span>
+
+    // Nur positive Werte erlaubt, sonst Fehlermeldung und Wert bleibt unverändert
+    // super.setAmount, weil amount in Transaction private ist
+    // (ohne super. würde sich die Methode selbst aufrufen -&gt; Endlosschleife)
+    // Wirkt auch im Konstruktor, weil der setAmount() aufruft
+    /**
+     * Setzt den Betrag. Nur Werte größer 0 sind erlaubt, sonst gibt es eine
+     * Fehlermeldung und der alte Wert bleibt erhalten.
+     *
+     * @param amount neuer Betrag (muss {@code &gt; 0} sein)
+     * @see Transaction#setAmount(double)
+     */
+    @Override
+    public void setAmount(double amount) {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (amount &lt;= 0) {</span>
+<span class="fc" id="L112">            System.out.println(&quot;Fehler: amount muss bei einem Transfer positiv sein (Eingabe: &quot;</span>
+                    + amount + &quot;)&quot;);
+<span class="fc" id="L114">            return;</span>
+        }
+<span class="fc" id="L116">        super.setAmount(amount);</span>
+<span class="fc" id="L117">    }</span>
+
+    // ---------- Validierung ----------
+    /**
+     * Prüft, ob der Betrag positiv ist.
+     *
+     * @return {@code true}, wenn {@code amount &gt; 0}, sonst {@code false}
+     */
+    @Override
+    public boolean valid() {
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        return getAmount() &gt; 0;</span>
+    }
+
+    // ---------- Berechnung ----------
+    // Bei Überweisungen fallen keine Zinsen an -&gt; Betrag unverändert
+    /**
+     * Bei Überweisungen fallen keine Zinsen an.
+     *
+     * @return der unveränderte Betrag
+     */
+    @Override
+    public double calculate() {
+<span class="fc" id="L139">        return getAmount();</span>
+    }
+
+    // ---------- Ausgabe ----------
+    // super.toString() liefert Datum, Betrag, Beschreibung -&gt; hier nur das Neue
+    // dazu
+    /**
+     * Textdarstellung inklusive Sender und Empfänger.
+     *
+     * @return String mit allen Attributen
+     * @see Transaction#toString()
+     */
+    @Override
+    public String toString() {
+<span class="fc" id="L153">        return &quot;Transfer: &quot; + super.toString()</span>
+                + &quot;, Sender: &quot; + sender
+                + &quot;, Empfänger: &quot; + recipient;
+    }
+
+    // ---------- Vergleich ----------
+    // super.equals prüft schon Klasse + gemeinsame Attribute
+    // -&gt; danach ist der Cast auf Transfer sicher
+    // Objects.equals, weil sender/recipient null sein können
+    /**
+     * Vergleicht alle Attribute.
+     *
+     * @param obj das Objekt, mit dem verglichen wird
+     * @return {@code true}, wenn alle Attribute gleich sind, sonst {@code false}
+     * @see Transaction#equals(Object)
+     */
+    @Override
+    public boolean equals(Object obj) {
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (!super.equals(obj)) {</span>
+<span class="fc" id="L172">            return false;</span>
+        }
+<span class="fc" id="L174">        Transfer other = (Transfer) obj;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        return java.util.Objects.equals(sender, other.sender)</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">                &amp;&amp; java.util.Objects.equals(recipient, other.recipient);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

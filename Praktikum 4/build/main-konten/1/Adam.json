@@ -1,0 +1,12 @@
+[
+  {
+    "CLASSNAME": "Payment",
+    "INSTANCE": {
+      "incomingInterest": 0.05,
+      "outgoingInterest": 0.1,
+      "date": "01.11.2026",
+      "amount": 100.0,
+      "description": "Test"
+    }
+  }
+]

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.fh_aachen.oos.bank.PrivateBankTest" tests="38" skipped="0" failures="0" errors="0" timestamp="2026-12-07T15:14:22.671Z" hostname="BLACKPC" time="0.474">
+  <properties/>
+  <testcase name="createAccount mit Transaktionsliste" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.139"/>
+  <testcase name="[1] das ist kein JSON" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.011"/>
+  <testcase name="[2] [42]" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.01"/>
+  <testcase name="[3] [{&quot;CLASSNAME&quot;: &quot;Payment&quot;}]" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.011"/>
+  <testcase name="[4] [{&quot;INSTANCE&quot;: {&quot;date&quot;: &quot;01.11.2026&quot;, &quot;amount&quot;: 10.0, &quot;description&quot;: &quot;x&quot;}}]" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.01"/>
+  <testcase name="[5] [{&quot;CLASSNAME&quot;: &quot;Gutschein&quot;, &quot;INSTANCE&quot;: {&quot;date&quot;: &quot;01.11.2026&quot;, &quot;amount&quot;: 10.0}}]" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.01"/>
+  <testcase name="[6] [{&quot;CLASSNAME&quot;: &quot;Payment&quot;, &quot;INSTANCE&quot;: {&quot;date&quot;: &quot;01.11.2026&quot;, &quot;description&quot;: &quot;x&quot;}}]" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.01"/>
+  <testcase name="equals: unterschiedliche Attribute, Konten, null und andere Klassen" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.013"/>
+  <testcase name="Copy-Konstruktor übernimmt alle Attribute und Konten" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="[1] Adam" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="[2] Eva" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="[1] Max" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.009"/>
+  <testcase name="[2] Konto Lisa" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="[3] Bob123" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="Konstruktor mit leerem Ordner: Bank ohne Konten" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="getTransactionsSorted aufsteigend nach berechnetem Betrag" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="toString enthält alle Attribute und Konten" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="Konto mit leerer Datei wird als leeres Konto eingelesen" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.008"/>
+  <testcase name="containsTransaction: vorhanden, nicht vorhanden, unbekanntes Konto" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.033"/>
+  <testcase name="Konstruktor liest gespeicherte Konten ein" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="getTransactions liefert eine Kopie aller Transaktionen" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="[1] true" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="[2] false" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="getTransactionsSorted absteigend nach berechnetem Betrag" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.005"/>
+  <testcase name="removeTransaction wirft AccountDoesNotExistException bei unbekanntem Konto" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="equals: gleiche Attribute und Konten sind gleich" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.009"/>
+  <testcase name="addTransaction wirft AccountDoesNotExistException bei unbekanntem Konto" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="createAccount mit Liste wirft TransactionAttributeException bei ungültiger Transaktion" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.009"/>
+  <testcase name="addTransaction wirft TransactionAlreadyExistException bei vorhandener Transaktion" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.008"/>
+  <testcase name="createAccount mit Liste wirft TransactionAlreadyExistException bei Duplikaten" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="removeTransaction wirft TransactionDoesNotExistException bei unbekannter Transaktion" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="addTransaction fügt hinzu, übernimmt die Bank-Zinsen und speichert" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.009"/>
+  <testcase name="[1] 0.0" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="[2] -1.0" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="[3] -250.0" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.005"/>
+  <testcase name="removeTransaction entfernt die Transaktion und speichert" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.007"/>
+  <testcase name="Konstruktor setzt alle Attribute und legt den Ordner an" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.006"/>
+  <testcase name="getAccountBalance: 950 - 550 - 100 = 300 bzw. 100 bei Eva" classname="de.fh_aachen.oos.bank.PrivateBankTest" time="0.005"/>
+  <system-out><![CDATA[Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -30.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: 0.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -1.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -250.0)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

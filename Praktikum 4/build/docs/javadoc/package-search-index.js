@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"Alle Packages","u":"allpackages-index.html","k":"18"},{"l":"de.fh_aachen.oos"},{"l":"de.fh_aachen.oos.bank"},{"l":"de.fh_aachen.oos.bank.exception"}];updateSearchResults();

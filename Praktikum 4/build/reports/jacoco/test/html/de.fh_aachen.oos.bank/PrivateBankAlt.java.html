@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrivateBankAlt.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">P4</a> &gt; <a href="index.source.html" class="el_package">de.fh_aachen.oos.bank</a> &gt; <span class="el_source">PrivateBankAlt.java</span></div><h1>PrivateBankAlt.java</h1><pre class="source lang-java linenums">package de.fh_aachen.oos.bank;
+
+import java.util.*;
+
+import de.fh_aachen.oos.bank.exception.AccountAlreadyExistsException;
+import de.fh_aachen.oos.bank.exception.AccountDoesNotExistException;
+import de.fh_aachen.oos.bank.exception.TransactionAlreadyExistException;
+import de.fh_aachen.oos.bank.exception.TransactionAttributeException;
+import de.fh_aachen.oos.bank.exception.TransactionDoesNotExistException;
+
+/**
+ * Eine private Bank, die Konten mit ihren Transaktionen verwaltet.
+ * Die Bank hat einen Namen und zwei Zinssätze, die bei {@link Payment}s
+ * als Ein- und Auszahlungszins verwendet werden.
+ * Kopie von {@link PrivateBank} für Variante 2: Der Kontostand in
+ * {@link #getAccountBalance(String)} unterscheidet Sendung und Empfang einer
+ * {@link Transfer} mit {@code instanceof} und Type-Casting, statt mit
+ * {@link IncomingTransfer} und {@link OutgoingTransfer}.
+ *
+ * @author Chakour Bouraima
+ * @see Bank
+ * @see Transaction
+ * @see PrivateBank
+ */
+public class PrivateBankAlt implements Bank {
+
+    /** Name der Bank. */
+    private String name;
+    /** Zinssatz für Einzahlungen, 0 bis 1. */
+    private double incomingInterest;
+    /** Zinssatz für Auszahlungen, 0 bis 1. */
+    private double outcomingInterest;
+
+    // Wird direkt bei der Definition erzeugt, nicht im Konstruktor
+    /** Ordnet jedem Konto (Name) die Liste seiner Transaktionen zu. */
+<span class="nc" id="L36">    private Map&lt;String, List&lt;Transaction&gt;&gt; accountsToTransaction = new HashMap&lt;&gt;();</span>
+
+    // ---------- Konstruktoren ----------
+    /**
+     * Erzeugt eine Bank ohne Konten.
+     *
+     * @param name              Name der Bank
+     * @param incomingInterest  Zinssatz für Einzahlungen (0 bis 1)
+     * @param outcomingInterest Zinssatz für Auszahlungen (0 bis 1)
+     */
+<span class="nc" id="L46">    public PrivateBankAlt(String name, double incomingInterest, double outcomingInterest) {</span>
+<span class="nc" id="L47">        setName(name);</span>
+<span class="nc" id="L48">        setIncomingInterest(incomingInterest);</span>
+<span class="nc" id="L49">        setOutcomingInterest(outcomingInterest);</span>
+<span class="nc" id="L50">    }</span>
+
+    // Kopiert nur name und die beiden Zinssätze, die Map ist neu und leer
+    /**
+     * Copy-Konstruktor. Kopiert Name und beide Zinssätze, die Konten werden
+     * nicht übernommen. Die neue Bank startet also ohne Konten.
+     *
+     * @param other die Bank, die kopiert wird
+     */
+    public PrivateBankAlt(PrivateBankAlt other) {
+<span class="nc" id="L60">        this(other.getName(), other.getIncomingInterest(), other.getOutcomingInterest());</span>
+<span class="nc" id="L61">    }</span>
+
+    // ---------- Getter ----------
+    /**
+     * Liefert den Namen der Bank.
+     *
+     * @return der Name
+     */
+    public String getName() {
+<span class="nc" id="L70">        return name;</span>
+    }
+
+    /**
+     * Liefert den Zinssatz für Einzahlungen.
+     *
+     * @return der Zinssatz für Einzahlungen
+     */
+    public double getIncomingInterest() {
+<span class="nc" id="L79">        return incomingInterest;</span>
+    }
+
+    /**
+     * Liefert den Zinssatz für Auszahlungen.
+     *
+     * @return der Zinssatz für Auszahlungen
+     */
+    public double getOutcomingInterest() {
+<span class="nc" id="L88">        return outcomingInterest;</span>
+    }
+
+    // ---------- Setter ----------
+    /**
+     * Setzt den Namen der Bank.
+     *
+     * @param name neuer Name
+     */
+    public void setName(String name) {
+<span class="nc" id="L98">        this.name = name;</span>
+<span class="nc" id="L99">    }</span>
+
+    /**
+     * Setzt den Zinssatz für Einzahlungen.
+     *
+     * @param incomingInterest neuer Zinssatz (0 bis 1)
+     */
+    public void setIncomingInterest(double incomingInterest) {
+<span class="nc" id="L107">        this.incomingInterest = incomingInterest;</span>
+<span class="nc" id="L108">    }</span>
+
+    /**
+     * Setzt den Zinssatz für Auszahlungen.
+     *
+     * @param outcomingInterest neuer Zinssatz (0 bis 1)
+     */
+    public void setOutcomingInterest(double outcomingInterest) {
+<span class="nc" id="L116">        this.outcomingInterest = outcomingInterest;</span>
+<span class="nc" id="L117">    }</span>
+
+    // ---------- Ausgabe ----------
+    /**
+     * Textdarstellung mit Name, Zinssätzen und allen Konten.
+     *
+     * @return String mit allen Attributen
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L127">        return &quot;PrivateBankAlt: name: &quot; + name</span>
+                + &quot;, incomingInterest: &quot; + incomingInterest
+                + &quot;, outcomingInterest: &quot; + outcomingInterest
+                + &quot;, accountsToTransaction: &quot; + accountsToTransaction;
+    }
+
+    // ---------- Vergleich ----------
+    /**
+     * Vergleicht alle Attribute, auch die Konten mit ihren Transaktionen.
+     *
+     * @param obj das Objekt, mit dem verglichen wird
+     * @return {@code true}, wenn alle Attribute gleich sind, sonst {@code false}
+     */
+    @Override
+    public boolean equals(Object obj) {
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (this == obj) {</span>
+<span class="nc" id="L143">            return true;</span>
+        }
+<span class="nc bnc" id="L145" title="All 4 branches missed.">        if (obj == null || getClass() != obj.getClass()) {</span>
+<span class="nc" id="L146">            return false;</span>
+        }
+<span class="nc" id="L148">        PrivateBankAlt other = (PrivateBankAlt) obj;</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        return Objects.equals(name, other.name)</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">                &amp;&amp; Double.compare(incomingInterest, other.incomingInterest) == 0</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">                &amp;&amp; Double.compare(outcomingInterest, other.outcomingInterest) == 0</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">                &amp;&amp; Objects.equals(accountsToTransaction, other.accountsToTransaction);</span>
+    }
+
+    // ---------- Methoden aus dem Interface Bank ----------
+    /**
+     * {@inheritDoc}
+     *
+     * @throws AccountAlreadyExistsException wenn das Konto schon existiert
+     */
+    @Override
+    public void createAccount(String account) throws AccountAlreadyExistsException {
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        if (accountsToTransaction.containsKey(account)) {</span>
+<span class="nc" id="L164">            throw new AccountAlreadyExistsException(&quot;Account &quot; + account + &quot; Existiert bereits&quot;);</span>
+        }
+<span class="nc" id="L166">        accountsToTransaction.put(account, new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L167">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Geprüft wird in dieser Reihenfolge: Konto vorhanden, keine Duplikate in der
+     * Liste, alle Transaktionen gültig. Erst danach wird das Konto angelegt, damit
+     * bei einem Fehler kein halb befülltes Konto zurückbleibt. Gespeichert wird eine
+     * Kopie der übergebenen Liste.
+     *
+     * @throws AccountAlreadyExistsException    wenn das Konto schon existiert
+     * @throws TransactionAlreadyExistException wenn die Liste Duplikate enthält
+     * @throws TransactionAttributeException    wenn eine Transaktion ungültig ist
+     * @see Transaction#valid()
+     */
+    @Override
+    public void createAccount(String account, List&lt;Transaction&gt; transactions)
+            throws AccountAlreadyExistsException, TransactionAlreadyExistException, TransactionAttributeException {
+<span class="nc bnc" id="L184" title="All 2 branches missed.">        if (accountsToTransaction.containsKey(account)) {</span>
+<span class="nc" id="L185">            throw new AccountAlreadyExistsException(&quot;Account &quot; + account + &quot; Existiert bereits&quot;);</span>
+        }
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        for (int i = 0; i &lt; transactions.size(); i++) {</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">            if (transactions.subList(0, i).contains(transactions.get(i))) {</span>
+<span class="nc" id="L189">                throw new TransactionAlreadyExistException(&quot;in deiner befinden sich doplikate&quot;);</span>
+            }
+        }
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        for (Transaction t : transactions) {</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">            if (!t.valid()) {</span>
+<span class="nc" id="L194">                throw new TransactionAttributeException(t.toString() + &quot;ist nicht gültig&quot;);</span>
+            }
+
+<span class="nc" id="L197">        }</span>
+<span class="nc" id="L198">        accountsToTransaction.put(account, new ArrayList&lt;&gt;(transactions));</span>
+
+<span class="nc" id="L200">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Bei einer {@link Payment} werden vor den Prüfungen die Zinssätze der Bank
+     * übernommen, die Zinssätze der übergebenen Payment werden also überschrieben.
+     *
+     * @throws TransactionAlreadyExistException wenn die Transaktion schon existiert
+     * @throws AccountDoesNotExistException     wenn das Konto nicht existiert
+     * @throws TransactionAttributeException    wenn die Transaktion ungültig ist
+     * @see Transaction#valid()
+     */
+    @Override
+    public void addTransaction(String account, Transaction transaction)
+            throws TransactionAlreadyExistException, AccountDoesNotExistException, TransactionAttributeException {
+<span class="nc" id="L215">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (!accountsToTransaction.containsKey(account)) {</span>
+<span class="nc" id="L217">            throw new AccountDoesNotExistException(&quot;Account &quot; + account + &quot; Existiert nicht&quot;);</span>
+        }
+
+        // Bei Payments gelten die Zinssätze der Bank
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (transaction instanceof Payment payment) {</span>
+<span class="nc" id="L222">            payment.setIncomingInterest(incomingInterest);</span>
+<span class="nc" id="L223">            payment.setOutgoingInterest(outcomingInterest);</span>
+        }
+
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (translist.contains(transaction)) {</span>
+<span class="nc" id="L227">            throw new TransactionAlreadyExistException(&quot;transaction ist bereits vorhanden&quot;);</span>
+        }
+
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        if (!transaction.valid()) {</span>
+<span class="nc" id="L231">            throw new TransactionAttributeException(transaction.toString() + &quot; ist nicht gültig&quot;);</span>
+        }
+
+<span class="nc" id="L234">        accountsToTransaction.get(account).add(transaction);</span>
+
+<span class="nc" id="L236">    }</span>
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws AccountDoesNotExistException     wenn das Konto nicht existiert
+     * @throws TransactionDoesNotExistException wenn die Transaktion nicht im Konto ist
+     */
+    @Override
+    public void removeTransaction(String account, Transaction transaction)
+            throws AccountDoesNotExistException, TransactionDoesNotExistException {
+<span class="nc" id="L247">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (!accountsToTransaction.containsKey(account)) {</span>
+<span class="nc" id="L249">            throw new AccountDoesNotExistException(&quot;Account &quot; + account + &quot; Existiert nicht&quot;);</span>
+        }
+<span class="nc bnc" id="L251" title="All 2 branches missed.">        if (!translist.contains(transaction)) {</span>
+<span class="nc" id="L252">            throw new TransactionDoesNotExistException(&quot;transaction existiert nicht&quot;);</span>
+        }
+
+<span class="nc" id="L255">        accountsToTransaction.get(account).remove(transaction);</span>
+
+<span class="nc" id="L257">    }</span>
+
+    /**
+     * {@inheritDoc}
+     * Bei einem unbekannten Konto ist das Ergebnis {@code false}.
+     */
+    @Override
+    public boolean containsTransaction(String account, Transaction transaction) {
+<span class="nc" id="L265">        return getTransactions(account).contains(transaction);</span>
+    }
+
+    // Variante 2: Unterscheidung mit instanceof und Type-Casting
+    // Transfer: ist das Konto der Sender, ist es eine Sendung (abziehen),
+    // sonst ein Empfang (hinzuaddieren)
+    /**
+     * {@inheritDoc}
+     * Variante 2: Bei einem {@link Transfer} wird mit {@code instanceof} und Cast
+     * geprüft, ob das Konto der Absender ist. Dann ist es eine Sendung und der
+     * Betrag wird abgezogen, sonst ist es ein Empfang und der Betrag wird
+     * hinzuaddiert. Alle anderen Transaktionen zählen mit {@code calculate()}.
+     *
+     * @see Transfer#getSender()
+     */
+    @Override
+    public double getAccountBalance(String account) {
+<span class="nc" id="L282">        double balance = 0;</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">        for (Transaction t : getTransactions(account)) {</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">            if (t instanceof Transfer) {</span>
+<span class="nc" id="L285">                Transfer transfer = (Transfer) t;</span>
+<span class="nc bnc" id="L286" title="All 2 branches missed.">                if (account.equals(transfer.getSender())) {</span>
+<span class="nc" id="L287">                    balance -= transfer.calculate();</span>
+                } else {
+<span class="nc" id="L289">                    balance += transfer.calculate();</span>
+                }
+<span class="nc" id="L291">            } else {</span>
+<span class="nc" id="L292">                balance += t.calculate();</span>
+            }
+<span class="nc" id="L294">        }</span>
+<span class="nc" id="L295">        return balance;</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Es wird eine Kopie der Liste zurückgegeben, damit die interne Liste von
+     * außen nicht verändert werden kann. Bei einem unbekannten Konto ist die
+     * Liste leer.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactions(String account) {
+<span class="nc" id="L306">        List&lt;Transaction&gt; translist = accountsToTransaction.get(account);</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        if (translist == null) {</span>
+<span class="nc" id="L308">            return new ArrayList&lt;&gt;();</span>
+        }
+<span class="nc" id="L310">        return new ArrayList&lt;&gt;(translist);</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Sortiert wird nach dem berechneten Betrag ({@link Transaction#calculate()}),
+     * die interne Liste bleibt unverändert.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactionsSorted(String account, boolean asc) {
+<span class="nc" id="L320">        List&lt;Transaction&gt; sorted = getTransactions(account);</span>
+<span class="nc" id="L321">        Comparator&lt;Transaction&gt; byAmount = Comparator.comparingDouble(Transaction::calculate);</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">        sorted.sort(asc ? byAmount : byAmount.reversed());</span>
+<span class="nc" id="L323">        return sorted;</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     * Maßgeblich ist das Vorzeichen des berechneten Betrags
+     * ({@link Transaction#calculate()}). Ein Betrag von 0 zählt als positiv.
+     */
+    @Override
+    public List&lt;Transaction&gt; getTransactionsByType(String account, boolean positive) {
+<span class="nc" id="L333">        List&lt;Transaction&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">        for (Transaction t : getTransactions(account)) {</span>
+<span class="nc bnc" id="L335" title="All 4 branches missed.">            if (positive == (t.calculate() &gt;= 0)) {</span>
+<span class="nc" id="L336">                result.add(t);</span>
+            }
+<span class="nc" id="L338">        }</span>
+<span class="nc" id="L339">        return result;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

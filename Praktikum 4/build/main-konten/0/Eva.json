@@ -1,0 +1,12 @@
+[
+  {
+    "CLASSNAME": "IncomingTransfer",
+    "INSTANCE": {
+      "sender": "Adam",
+      "recipient": "Eva",
+      "date": "01.11.2026",
+      "amount": 100.0,
+      "description": "Überweisung"
+    }
+  }
+]

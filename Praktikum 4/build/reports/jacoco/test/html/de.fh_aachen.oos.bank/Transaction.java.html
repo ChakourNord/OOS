@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Transaction.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">P4</a> &gt; <a href="index.source.html" class="el_package">de.fh_aachen.oos.bank</a> &gt; <span class="el_source">Transaction.java</span></div><h1>Transaction.java</h1><pre class="source lang-java linenums">package de.fh_aachen.oos.bank;
+
+/**
+ * Abstrakte Oberklasse für {@link Payment} und {@link Transfer}.
+ * Enthält alles, was beide gemeinsam haben (date, amount, description).
+ * Die Berechnung des Endbetrags ({@link #calculate()}) kommt aus
+ * {@link CalculateBill} und wird von den Unterklassen umgesetzt.
+ *
+ * @author Chakour Bouraima
+ * @see Payment
+ * @see Transfer
+ * @see CalculateBill
+ */
+public abstract class Transaction implements CalculateBill {
+
+    // private: Zugriff nur über Getter/Setter -&gt; Validierung ist garantiert
+    /** Datum im Format DD.MM.YYYY. */
+    private String date;
+    /** Betrag, unberechnet (ohne Zinsen). */
+    private double amount;
+    /** Beschreibung des Vorgangs. */
+    private String description;
+
+    // 1. Konstruktor: date, amount, description
+    // Setter statt direkter Zuweisung -&gt; Unterklassen können die Prüfung überschreiben
+    /**
+     * Erzeugt eine Transaction. Die Werte werden über die Setter gesetzt,
+     * damit Prüfungen der Unterklassen (z. B. {@link Transfer#setAmount(double)}) greifen.
+     *
+     * @param date        Datum im Format DD.MM.YYYY
+     * @param amount      Betrag
+     * @param description Beschreibung
+     */
+<span class="fc" id="L34">    public Transaction(String date, double amount, String description) {</span>
+<span class="fc" id="L35">        setDate(date);</span>
+<span class="fc" id="L36">        setAmount(amount);</span>
+<span class="fc" id="L37">        setDescription(description);</span>
+<span class="fc" id="L38">    }</span>
+
+    // 2. Copy-Konstruktor: neues Objekt mit denselben Werten wie 'other'
+    /**
+     * Copy-Konstruktor: übernimmt alle Werte von {@code other}.
+     *
+     * @param other die Transaction, die kopiert wird
+     */
+    public Transaction(Transaction other) {
+<span class="fc" id="L47">        this(other.getDate(), other.getAmount(), other.getDescription());</span>
+<span class="fc" id="L48">    }</span>
+
+    // ---------- Getter ----------
+    /**
+     * Liefert das Datum.
+     *
+     * @return das Datum im Format DD.MM.YYYY
+     */
+<span class="fc" id="L56">    public String getDate() { return date; }</span>
+
+    /**
+     * Liefert den Betrag ohne Zinsen. Der berechnete Wert steht in {@link #calculate()}.
+     *
+     * @return der unberechnete Betrag
+     */
+<span class="fc" id="L63">    public double getAmount() { return amount; }</span>
+
+    /**
+     * Liefert die Beschreibung.
+     *
+     * @return die Beschreibung
+     */
+<span class="fc" id="L70">    public String getDescription() { return description; }</span>
+
+    // ---------- Setter ----------
+    /**
+     * Setzt das Datum.
+     *
+     * @param date neues Datum im Format DD.MM.YYYY
+     */
+<span class="fc" id="L78">    public void setDate(String date) { this.date = date; }</span>
+
+    // Hier alles erlaubt, Transfer überschreibt das und lässt nur positive Werte zu
+    /**
+     * Setzt den Betrag. Unterklassen dürfen den Wertebereich einschränken.
+     *
+     * @param amount neuer Betrag
+     * @see Transfer#setAmount(double)
+     */
+<span class="fc" id="L87">    public void setAmount(double amount) { this.amount = amount; }</span>
+
+    /**
+     * Setzt die Beschreibung.
+     *
+     * @param description neue Beschreibung
+     */
+<span class="fc" id="L94">    public void setDescription(String description) { this.description = description; }</span>
+
+    // ---------- Validierung ----------
+    /**
+     * Prüft, ob alle Attribute gültig sind. Wird von der Bank aufgerufen, die bei
+     * {@code false} eine {@code TransactionAttributeException} wirft.
+     *
+     * @return {@code true}, wenn alle Attribute gültig sind, sonst {@code false}
+     */
+    public abstract boolean valid();
+
+    // ---------- Ausgabe ----------
+    // Als Betrag kommt calculate() raus (berechneter Wert), nicht das rohe amount
+    // Payment und Transfer hängen ihre eigenen Attribute mit super.toString() hinten dran
+    /**
+     * Textdarstellung der gemeinsamen Attribute. Als Betrag wird der Wert
+     * aus {@link #calculate()} ausgegeben, nicht {@link #getAmount()}.
+     *
+     * @return Datum, berechneter Betrag und Beschreibung als String
+     */
+    @Override
+    public String toString() {
+<span class="fc" id="L116">        return &quot;Datum: &quot; + date</span>
+<span class="fc" id="L117">                + &quot;, Betrag: &quot; + calculate()</span>
+                + &quot;, Beschreibung: &quot; + description;
+    }
+
+    // ---------- Vergleich ----------
+    // getClass() statt instanceof -&gt; Payment und Transfer sind nie gleich
+    // Double.compare statt == bei double, Objects.equals wegen möglichem null
+    /**
+     * Vergleicht Klasse und alle Attribute. Objekte verschiedener Klassen
+     * (z. B. Payment und Transfer) sind nie gleich.
+     *
+     * @param obj das Objekt, mit dem verglichen wird
+     * @return {@code true}, wenn Klasse und alle Attribute gleich sind, sonst {@code false}
+     */
+    @Override
+    public boolean equals(Object obj) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (this == obj) {</span>
+<span class="fc" id="L134">            return true;</span>
+        }
+<span class="fc bfc" id="L136" title="All 4 branches covered.">        if (obj == null || getClass() != obj.getClass()) {</span>
+<span class="fc" id="L137">            return false;</span>
+        }
+<span class="fc" id="L139">        Transaction other = (Transaction) obj;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        return java.util.Objects.equals(date, other.date)</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                &amp;&amp; Double.compare(amount, other.amount) == 0</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                &amp;&amp; java.util.Objects.equals(description, other.description);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

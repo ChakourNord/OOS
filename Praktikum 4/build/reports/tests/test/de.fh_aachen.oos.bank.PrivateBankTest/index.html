@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - de.fh_aachen.oos.bank.PrivateBankTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">de.fh_aachen.oos.bank.PrivateBankTest</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :test</h2>
+<h1>PrivateBankTest</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">38</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.474s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">addTransaction fügt hinzu, übernimmt die Bank-Zinsen und speichert</td>
+<td class="path">testAddTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="9">0.009s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">addTransaction wirft AccountDoesNotExistException bei unbekanntem Konto</td>
+<td class="path">testAddTransactionAccountDoesNotExist()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">addTransaction wirft TransactionAlreadyExistException bei vorhandener Transaktion</td>
+<td class="path">testAddTransactionAlreadyExists()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="8">0.008s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testAddTransactionInvalid(double)/index.html">addTransaction wirft TransactionAttributeException bei ungültiger Transaktion</a>
+</td>
+<td class="path">testAddTransactionInvalid(double)</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="19">0.019s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Konstruktor setzt alle Attribute und legt den Ordner an</td>
+<td class="path">testConstructor()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="6">0.006s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Konstruktor mit leerem Ordner: Bank ohne Konten</td>
+<td class="path">testConstructorEmptyDirectory()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="6">0.006s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Konto mit leerer Datei wird als leeres Konto eingelesen</td>
+<td class="path">testConstructorEmptyFile()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="8">0.008s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testConstructorInvalidJson(String)/index.html">Konstruktor wirft IOException bei ungültiger JSON-Datei</a>
+</td>
+<td class="path">testConstructorInvalidJson(String)</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="68">0.068s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Konstruktor liest gespeicherte Konten ein</td>
+<td class="path">testConstructorReadsAccounts()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">containsTransaction: vorhanden, nicht vorhanden, unbekanntes Konto</td>
+<td class="path">testContainsTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="33">0.033s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Copy-Konstruktor übernimmt alle Attribute und Konten</td>
+<td class="path">testCopyConstructor()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testCreateAccount(String)/index.html">createAccount legt ein leeres Konto an und speichert es</a>
+</td>
+<td class="path">testCreateAccount(String)</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="25">0.025s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testCreateAccountAlreadyExists(String)/index.html">createAccount wirft AccountAlreadyExistsException bei vorhandenem Konto</a>
+</td>
+<td class="path">testCreateAccountAlreadyExists(String)</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="15">0.015s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">createAccount mit Liste wirft TransactionAlreadyExistException bei Duplikaten</td>
+<td class="path">testCreateAccountWithDuplicates()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testCreateAccountWithInvalidTransaction().html">createAccount mit Liste wirft TransactionAttributeException bei ungültiger Transaktion</a>
+</td>
+<td class="path">testCreateAccountWithInvalidTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="9">0.009s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">createAccount mit Transaktionsliste</td>
+<td class="path">testCreateAccountWithTransactions()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="139">0.139s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">equals: unterschiedliche Attribute, Konten, null und andere Klassen</td>
+<td class="path">testEqualsFalse()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="13">0.013s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">equals: gleiche Attribute und Konten sind gleich</td>
+<td class="path">testEqualsTrue()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="9">0.009s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">getAccountBalance: 950 - 550 - 100 = 300 bzw. 100 bei Eva</td>
+<td class="path">testGetAccountBalance()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="5">0.005s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">getTransactions liefert eine Kopie aller Transaktionen</td>
+<td class="path">testGetTransactions()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="6">0.006s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testGetTransactionsByType(boolean)/index.html">getTransactionsByType liefert nur positive bzw. negative Transaktionen</a>
+</td>
+<td class="path">testGetTransactionsByType(boolean)</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="14">0.014s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">getTransactionsSorted aufsteigend nach berechnetem Betrag</td>
+<td class="path">testGetTransactionsSortedAscending()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">getTransactionsSorted absteigend nach berechnetem Betrag</td>
+<td class="path">testGetTransactionsSortedDescending()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="5">0.005s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">removeTransaction entfernt die Transaktion und speichert</td>
+<td class="path">testRemoveTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">removeTransaction wirft AccountDoesNotExistException bei unbekanntem Konto</td>
+<td class="path">testRemoveTransactionAccountDoesNotExist()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="6">0.006s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">removeTransaction wirft TransactionDoesNotExistException bei unbekannter Transaktion</td>
+<td class="path">testRemoveTransactionDoesNotExist()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">toString enthält alle Attribute und Konten</td>
+<td class="path">testToString()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="7">0.007s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.9.3</a> at 07.12.2026, 16:14:23</p>
+</div>
+</div>
+</body>
+</html>

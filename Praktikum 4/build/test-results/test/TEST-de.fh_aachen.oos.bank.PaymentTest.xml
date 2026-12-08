@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.fh_aachen.oos.bank.PaymentTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-07T15:14:22.459Z" hostname="BLACKPC" time="0.207">
+  <properties/>
+  <testcase name="Konstruktor ohne Zinssätze: beide Zinssätze sind 0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.039"/>
+  <testcase name="[1] 0.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.019"/>
+  <testcase name="[2] 0.25" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[3] 1.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="equals: unterschiedliche Attribute, null und andere Klassen" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.003"/>
+  <testcase name="Copy-Konstruktor: gleiche Werte, aber neues Objekt" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.002"/>
+  <testcase name="toString enthält alle Attribute und den berechneten Betrag" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.006"/>
+  <testcase name="[1] 0.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.002"/>
+  <testcase name="[2] 0.05" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[3] 0.5" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[4] 1.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="calculate() mit den Werten aus init()" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="equals: gleiche Attribute sind gleich" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[1] 0.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[2] 0.1" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[3] 0.5" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[4] 1.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[1] -0.5" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.006"/>
+  <testcase name="[2] -0.01" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="[3] 1.01" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.002"/>
+  <testcase name="[4] 2.0" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <testcase name="Konstruktor mit allen Attributen" classname="de.fh_aachen.oos.bank.PaymentTest" time="0.001"/>
+  <system-out><![CDATA[Fehler: incomingInterest muss zwischen 0 und 1 liegen (Eingabe: -0.5)
+Fehler: outgoingInterest muss zwischen 0 und 1 liegen (Eingabe: -0.5)
+Fehler: incomingInterest muss zwischen 0 und 1 liegen (Eingabe: -0.01)
+Fehler: outgoingInterest muss zwischen 0 und 1 liegen (Eingabe: -0.01)
+Fehler: incomingInterest muss zwischen 0 und 1 liegen (Eingabe: 1.01)
+Fehler: outgoingInterest muss zwischen 0 und 1 liegen (Eingabe: 1.01)
+Fehler: incomingInterest muss zwischen 0 und 1 liegen (Eingabe: 2.0)
+Fehler: outgoingInterest muss zwischen 0 und 1 liegen (Eingabe: 2.0)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

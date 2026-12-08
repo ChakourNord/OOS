@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransactionSerializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">P4</a> &gt; <a href="index.source.html" class="el_package">de.fh_aachen.oos.bank</a> &gt; <span class="el_source">TransactionSerializer.java</span></div><h1>TransactionSerializer.java</h1><pre class="source lang-java linenums">package de.fh_aachen.oos.bank;
+
+import java.lang.reflect.Type;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+
+/**
+ * Custom Serializer und Deserializer für {@link Transaction}s mit Gson.
+ * Jede Transaktion wird als JSON-Objekt mit zwei Properties gespeichert:
+ * &lt;ul&gt;
+ *   &lt;li&gt;{@code CLASSNAME}: die konkrete Klasse ({@code Payment}, {@code Transfer},
+ *       {@code IncomingTransfer} oder {@code OutgoingTransfer})&lt;/li&gt;
+ *   &lt;li&gt;{@code INSTANCE}: die Attribute der Transaktion&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Beispiel:
+ * &lt;pre&gt;{@code
+ * {
+ *   &quot;CLASSNAME&quot;: &quot;Payment&quot;,
+ *   &quot;INSTANCE&quot;: {
+ *     &quot;incomingInterest&quot;: 0.05,
+ *     &quot;outgoingInterest&quot;: 0.1,
+ *     &quot;date&quot;: &quot;01.11.2026&quot;,
+ *     &quot;amount&quot;: 1000.0,
+ *     &quot;description&quot;: &quot;Einzahlung&quot;
+ *   }
+ * }
+ * }&lt;/pre&gt;
+ * Über {@code CLASSNAME} weiß der Deserializer, welches Objekt er erzeugen muss.
+ * Registriert wird die Klasse mit
+ * {@code new GsonBuilder().registerTypeAdapter(Transaction.class, new TransactionSerializer())}.
+ *
+ * @author Chakour Bouraima
+ * @see PrivateBank
+ * @see Transaction
+ */
+public class TransactionSerializer implements JsonSerializer&lt;Transaction&gt;, JsonDeserializer&lt;Transaction&gt; {
+
+    /** Name der Property mit der konkreten Klasse der Transaktion. */
+    private static final String CLASSNAME = &quot;CLASSNAME&quot;;
+    /** Name der Property mit den Attributen der Transaktion. */
+    private static final String INSTANCE = &quot;INSTANCE&quot;;
+
+    /** Erzeugt einen Serializer, der bei Gson registriert werden kann. */
+<span class="fc" id="L50">    public TransactionSerializer() {</span>
+<span class="fc" id="L51">    }</span>
+
+    /**
+     * Wandelt eine Transaktion in ein JSON-Objekt mit {@code CLASSNAME} und
+     * {@code INSTANCE} um.
+     *
+     * @param src       die Transaktion, die serialisiert wird
+     * @param typeOfSrc der Typ von {@code src} (wird nicht benötigt)
+     * @param context   der Kontext von Gson (wird nicht benötigt)
+     * @return das JSON-Objekt der Transaktion
+     */
+    @Override
+    public JsonElement serialize(Transaction src, Type typeOfSrc, JsonSerializationContext context) {
+<span class="fc" id="L64">        JsonObject instance = new JsonObject();</span>
+        // Zuerst die Attribute der Unterklasse, danach die aus Transaction
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (src instanceof Payment payment) {</span>
+<span class="fc" id="L67">            instance.addProperty(&quot;incomingInterest&quot;, payment.getIncomingInterest());</span>
+<span class="fc" id="L68">            instance.addProperty(&quot;outgoingInterest&quot;, payment.getOutgoingInterest());</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        } else if (src instanceof Transfer transfer) {</span>
+<span class="fc" id="L70">            instance.addProperty(&quot;sender&quot;, transfer.getSender());</span>
+<span class="fc" id="L71">            instance.addProperty(&quot;recipient&quot;, transfer.getRecipient());</span>
+        }
+<span class="fc" id="L73">        instance.addProperty(&quot;date&quot;, src.getDate());</span>
+<span class="fc" id="L74">        instance.addProperty(&quot;amount&quot;, src.getAmount());</span>
+<span class="fc" id="L75">        instance.addProperty(&quot;description&quot;, src.getDescription());</span>
+
+<span class="fc" id="L77">        JsonObject result = new JsonObject();</span>
+<span class="fc" id="L78">        result.addProperty(CLASSNAME, src.getClass().getSimpleName());</span>
+<span class="fc" id="L79">        result.add(INSTANCE, instance);</span>
+<span class="fc" id="L80">        return result;</span>
+    }
+
+    /**
+     * Erzeugt aus einem JSON-Objekt mit {@code CLASSNAME} und {@code INSTANCE}
+     * wieder die passende Transaktion.
+     *
+     * @param json    das JSON-Objekt einer Transaktion
+     * @param typeOfT der gewünschte Typ (immer {@link Transaction})
+     * @param context der Kontext von Gson (wird nicht benötigt)
+     * @return die erzeugte Transaktion
+     * @throws JsonParseException wenn das JSON-Objekt unvollständig ist oder
+     *                            {@code CLASSNAME} unbekannt ist
+     */
+    @Override
+    public Transaction deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+            throws JsonParseException {
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">        if (json == null || !json.isJsonObject()) {</span>
+<span class="fc" id="L98">            throw new JsonParseException(&quot;Transaktion muss ein JSON-Objekt sein: &quot; + json);</span>
+        }
+<span class="fc" id="L100">        JsonObject object = json.getAsJsonObject();</span>
+<span class="fc" id="L101">        String className = getString(object, CLASSNAME);</span>
+<span class="fc" id="L102">        JsonElement instanceElement = object.get(INSTANCE);</span>
+<span class="pc bpc" id="L103" title="1 of 6 branches missed.">        if (className == null || instanceElement == null || !instanceElement.isJsonObject()) {</span>
+<span class="fc" id="L104">            throw new JsonParseException(&quot;CLASSNAME oder INSTANCE fehlt: &quot; + json);</span>
+        }
+<span class="fc" id="L106">        JsonObject instance = instanceElement.getAsJsonObject();</span>
+
+<span class="fc" id="L108">        String date = getString(instance, &quot;date&quot;);</span>
+<span class="fc" id="L109">        double amount = getDouble(instance, &quot;amount&quot;);</span>
+<span class="fc" id="L110">        String description = getString(instance, &quot;description&quot;);</span>
+
+<span class="fc bfc" id="L112" title="All 5 branches covered.">        return switch (className) {</span>
+<span class="fc" id="L113">            case &quot;Payment&quot; -&gt; new Payment(date, amount, description,</span>
+<span class="fc" id="L114">                    getDouble(instance, &quot;incomingInterest&quot;), getDouble(instance, &quot;outgoingInterest&quot;));</span>
+<span class="fc" id="L115">            case &quot;Transfer&quot; -&gt; new Transfer(date, amount, description,</span>
+<span class="fc" id="L116">                    getString(instance, &quot;sender&quot;), getString(instance, &quot;recipient&quot;));</span>
+<span class="fc" id="L117">            case &quot;IncomingTransfer&quot; -&gt; new IncomingTransfer(date, amount, description,</span>
+<span class="fc" id="L118">                    getString(instance, &quot;sender&quot;), getString(instance, &quot;recipient&quot;));</span>
+<span class="fc" id="L119">            case &quot;OutgoingTransfer&quot; -&gt; new OutgoingTransfer(date, amount, description,</span>
+<span class="fc" id="L120">                    getString(instance, &quot;sender&quot;), getString(instance, &quot;recipient&quot;));</span>
+<span class="fc" id="L121">            default -&gt; throw new JsonParseException(&quot;Unbekannte Transaktionsklasse: &quot; + className);</span>
+        };
+    }
+
+    /**
+     * Liest eine String-Property. Fehlt sie oder ist sie {@code null}, wird
+     * {@code null} zurückgegeben (z. B. ein Transfer ohne Sender).
+     *
+     * @param object das JSON-Objekt
+     * @param name   der Name der Property
+     * @return der Wert oder {@code null}
+     */
+    private static String getString(JsonObject object, String name) {
+<span class="fc" id="L134">        JsonElement element = object.get(name);</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">        return element == null || element.isJsonNull() ? null : element.getAsString();</span>
+    }
+
+    /**
+     * Liest eine Zahl-Property.
+     *
+     * @param object das JSON-Objekt
+     * @param name   der Name der Property
+     * @return der Wert
+     * @throws JsonParseException wenn die Property fehlt
+     */
+    private static double getDouble(JsonObject object, String name) {
+<span class="fc" id="L147">        JsonElement element = object.get(name);</span>
+<span class="pc bpc" id="L148" title="1 of 4 branches missed.">        if (element == null || element.isJsonNull()) {</span>
+<span class="fc" id="L149">            throw new JsonParseException(&quot;Property &quot; + name + &quot; fehlt: &quot; + object);</span>
+        }
+<span class="fc" id="L151">        return element.getAsDouble();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

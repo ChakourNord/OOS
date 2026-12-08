@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.fh_aachen.oos.bank.TransferTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-07T15:14:23.146Z" hostname="BLACKPC" time="0.015">
+  <properties/>
+  <testcase name="equals: unterschiedliche Attribute, null und andere Klassen" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="Copy-Konstruktor: gleiche Werte, aber neues Objekt" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="toString enthält alle Attribute" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="[1] 0.01" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="[2] 1.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="[3] 100.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="[4] 12345.67" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="equals: gleiche Attribute sind gleich" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="[1] -1.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="[2] 0.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="[1] 0.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="[2] -0.01" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="[3] -100.0" classname="de.fh_aachen.oos.bank.TransferTest" time="0.0"/>
+  <testcase name="Konstruktor ohne Sender und Empfänger" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <testcase name="Konstruktor mit allen Attributen" classname="de.fh_aachen.oos.bank.TransferTest" time="0.001"/>
+  <system-out><![CDATA[Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -1.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: 0.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: 0.0)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -0.01)
+Fehler: amount muss bei einem Transfer positiv sein (Eingabe: -100.0)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

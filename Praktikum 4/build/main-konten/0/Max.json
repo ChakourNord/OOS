@@ -1,0 +1,22 @@
+[
+  {
+    "CLASSNAME": "Payment",
+    "INSTANCE": {
+      "incomingInterest": 0.05,
+      "outgoingInterest": 0.1,
+      "date": "03.11.2026",
+      "amount": 200.0,
+      "description": "Gehalt"
+    }
+  },
+  {
+    "CLASSNAME": "Payment",
+    "INSTANCE": {
+      "incomingInterest": 0.05,
+      "outgoingInterest": 0.1,
+      "date": "04.11.2026",
+      "amount": -50.0,
+      "description": "Einkauf"
+    }
+  }
+]
