@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
  * Sendung einer Überweisung. Der Betrag wird vom Konto abgezogen, deshalb
@@ -33,7 +33,7 @@ public class OutgoingTransfer extends Transfer {
      * @param recipient   Empfänger
      */
     public OutgoingTransfer(String date, double amount, String description,
-                            String sender, String recipient) {
+            String sender, String recipient) {
         super(date, amount, description, sender, recipient);
     }
 

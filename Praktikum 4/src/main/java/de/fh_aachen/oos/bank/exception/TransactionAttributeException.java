@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
  * Wird geworfen, wenn die Prüfung der Attribute einer Transaktion fehlschlägt,
@@ -7,7 +7,7 @@ package de.fh_aachen.oos.bank.exception;
  *
  * @author Chakour Bouraima
  * @see TransactionsException
- * @see de.fh_aachen.oos.bank.Transaction#valid()
+ * @see bank.Transaction#valid()
  */
 public final class TransactionAttributeException extends TransactionsException {
 

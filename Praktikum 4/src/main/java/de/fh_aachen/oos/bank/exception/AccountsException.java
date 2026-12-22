@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
  * Oberklasse für alle Fehler, die ein Konto betreffen.

@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
  * Wird geworfen, wenn eine Transaktion hinzugefügt werden soll, die es im

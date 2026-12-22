@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
  * Wird geworfen, wenn ein Konto angelegt werden soll, das schon existiert.
@@ -18,5 +18,3 @@ public final class AccountAlreadyExistsException extends AccountsException {
     }
 
 }
-
-    

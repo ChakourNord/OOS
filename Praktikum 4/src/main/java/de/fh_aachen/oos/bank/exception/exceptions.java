@@ -1,7 +1,8 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
- * Gemeinsame Oberklasse aller Exceptions der Bank. Die Klasse ist {@code sealed},
+ * Gemeinsame Oberklasse aller Exceptions der Bank. Die Klasse ist
+ * {@code sealed},
  * es gibt nur die beiden Zweige {@link AccountsException} (Konten) und
  * {@link TransactionsException} (Transaktionen).
  *

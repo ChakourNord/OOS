@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank.exception;
+package src.main.java.de.fh_aachen.oos.bank.exception;
 
 /**
  * Wird geworfen, wenn auf ein Konto zugegriffen wird, das nicht existiert.
@@ -18,5 +18,3 @@ public final class AccountDoesNotExistException extends AccountsException {
     }
 
 }
-
-    

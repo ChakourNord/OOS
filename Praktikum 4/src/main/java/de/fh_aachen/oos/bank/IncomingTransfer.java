@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
  * Empfang einer Überweisung. Der Betrag wird dem Konto gutgeschrieben, deshalb
@@ -33,7 +33,7 @@ public class IncomingTransfer extends Transfer {
      * @param recipient   Empfänger
      */
     public IncomingTransfer(String date, double amount, String description,
-                            String sender, String recipient) {
+            String sender, String recipient) {
         super(date, amount, description, sender, recipient);
     }
 

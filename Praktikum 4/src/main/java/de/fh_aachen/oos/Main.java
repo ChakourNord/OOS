@@ -1,4 +1,4 @@
-package de.fh_aachen.oos;
+package src.main.java.de.fh_aachen.oos.bank;
 
 import de.fh_aachen.oos.bank.*;
 

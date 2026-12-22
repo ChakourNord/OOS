@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
  * Abstrakte Oberklasse für {@link Payment} und {@link Transfer}.
@@ -22,10 +22,12 @@ public abstract class Transaction implements CalculateBill {
     private String description;
 
     // 1. Konstruktor: date, amount, description
-    // Setter statt direkter Zuweisung -> Unterklassen können die Prüfung überschreiben
+    // Setter statt direkter Zuweisung -> Unterklassen können die Prüfung
+    // überschreiben
     /**
      * Erzeugt eine Transaction. Die Werte werden über die Setter gesetzt,
-     * damit Prüfungen der Unterklassen (z. B. {@link Transfer#setAmount(double)}) greifen.
+     * damit Prüfungen der Unterklassen (z. B. {@link Transfer#setAmount(double)})
+     * greifen.
      *
      * @param date        Datum im Format DD.MM.YYYY
      * @param amount      Betrag
@@ -53,21 +55,28 @@ public abstract class Transaction implements CalculateBill {
      *
      * @return das Datum im Format DD.MM.YYYY
      */
-    public String getDate() { return date; }
+    public String getDate() {
+        return date;
+    }
 
     /**
-     * Liefert den Betrag ohne Zinsen. Der berechnete Wert steht in {@link #calculate()}.
+     * Liefert den Betrag ohne Zinsen. Der berechnete Wert steht in
+     * {@link #calculate()}.
      *
      * @return der unberechnete Betrag
      */
-    public double getAmount() { return amount; }
+    public double getAmount() {
+        return amount;
+    }
 
     /**
      * Liefert die Beschreibung.
      *
      * @return die Beschreibung
      */
-    public String getDescription() { return description; }
+    public String getDescription() {
+        return description;
+    }
 
     // ---------- Setter ----------
     /**
@@ -75,7 +84,9 @@ public abstract class Transaction implements CalculateBill {
      *
      * @param date neues Datum im Format DD.MM.YYYY
      */
-    public void setDate(String date) { this.date = date; }
+    public void setDate(String date) {
+        this.date = date;
+    }
 
     // Hier alles erlaubt, Transfer überschreibt das und lässt nur positive Werte zu
     /**
@@ -84,14 +95,18 @@ public abstract class Transaction implements CalculateBill {
      * @param amount neuer Betrag
      * @see Transfer#setAmount(double)
      */
-    public void setAmount(double amount) { this.amount = amount; }
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
 
     /**
      * Setzt die Beschreibung.
      *
      * @param description neue Beschreibung
      */
-    public void setDescription(String description) { this.description = description; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     // ---------- Validierung ----------
     /**
@@ -104,7 +119,8 @@ public abstract class Transaction implements CalculateBill {
 
     // ---------- Ausgabe ----------
     // Als Betrag kommt calculate() raus (berechneter Wert), nicht das rohe amount
-    // Payment und Transfer hängen ihre eigenen Attribute mit super.toString() hinten dran
+    // Payment und Transfer hängen ihre eigenen Attribute mit super.toString()
+    // hinten dran
     /**
      * Textdarstellung der gemeinsamen Attribute. Als Betrag wird der Wert
      * aus {@link #calculate()} ausgegeben, nicht {@link #getAmount()}.
@@ -126,7 +142,8 @@ public abstract class Transaction implements CalculateBill {
      * (z. B. Payment und Transfer) sind nie gleich.
      *
      * @param obj das Objekt, mit dem verglichen wird
-     * @return {@code true}, wenn Klasse und alle Attribute gleich sind, sonst {@code false}
+     * @return {@code true}, wenn Klasse und alle Attribute gleich sind, sonst
+     *         {@code false}
      */
     @Override
     public boolean equals(Object obj) {

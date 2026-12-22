@@ -1,19 +1,13 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
-import de.fh_aachen.oos.bank.exception.*;
+import bank.exception.*;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
  * Interface for a generic bank. Provides multiple methods to handle the
- * interaction between accounts and transactions.
- * Methods that change an account may throw an {@link IOException}, because
- * implementations like {@link PrivateBank} persist every change in the file system.
- *
- * @author Chakour Bouraima
- * @see PrivateBank
- * @see PrivateBankAlt
+ * interaction between
+ * accounts and transactions.
  */
 public interface Bank {
 
@@ -22,9 +16,8 @@ public interface Bank {
          *
          * @param account the account to be added
          * @throws AccountAlreadyExistsException if the account already exists
-         * @throws IOException                   if the account cannot be persisted
          */
-        void createAccount(String account) throws AccountAlreadyExistsException, IOException;
+        void createAccount(String account) throws AccountAlreadyExistsException;
 
         /**
          * Adds an account (with specified transactions) to the bank.
@@ -37,11 +30,10 @@ public interface Bank {
          * @throws TransactionAlreadyExistException if the transaction already exists
          * @throws TransactionAttributeException    if the validation check for certain
          *                                          attributes fail
-         * @throws IOException                      if the account cannot be persisted
          */
         void createAccount(String account, List<Transaction> transactions)
                         throws AccountAlreadyExistsException, TransactionAlreadyExistException,
-                        TransactionAttributeException, IOException;
+                        TransactionAttributeException;
 
         /**
          * Adds a transaction to an already existing account.
@@ -54,11 +46,10 @@ public interface Bank {
          *                                          exist
          * @throws TransactionAttributeException    if the validation check for certain
          *                                          attributes fail
-         * @throws IOException                      if the account cannot be persisted
          */
         void addTransaction(String account, Transaction transaction)
                         throws TransactionAlreadyExistException, AccountDoesNotExistException,
-                        TransactionAttributeException, IOException;
+                        TransactionAttributeException;
 
         /**
          * Removes a transaction from an account. If the transaction does not exist, an
@@ -71,17 +62,15 @@ public interface Bank {
          * @throws AccountDoesNotExistException     if the specified account does not
          *                                          exist
          * @throws TransactionDoesNotExistException if the transaction cannot be found
-         * @throws IOException                      if the account cannot be persisted
          */
         void removeTransaction(String account, Transaction transaction)
-                        throws AccountDoesNotExistException, TransactionDoesNotExistException, IOException;
+                        throws AccountDoesNotExistException, TransactionDoesNotExistException;
 
         /**
          * Checks whether the specified transaction for a given account exists.
          *
          * @param account     the account from which the transaction is checked
          * @param transaction the transaction to search/look for
-         * @return {@code true} if the account contains the transaction, otherwise {@code false}
          */
         boolean containsTransaction(String account, Transaction transaction);
 

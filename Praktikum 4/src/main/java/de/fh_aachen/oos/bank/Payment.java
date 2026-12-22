@@ -1,7 +1,8 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
- * Repräsentiert eine Ein- ({@code amount > 0}) oder Auszahlung ({@code amount < 0}).
+ * Repräsentiert eine Ein- ({@code amount > 0}) oder Auszahlung
+ * ({@code amount < 0}).
  * Erbt date, amount und description von {@link Transaction} und ergänzt
  * die Zinssätze für Ein- und Auszahlungen.
  *
@@ -40,7 +41,7 @@ public class Payment extends Transaction {
      * @param outgoingInterest Zinssatz für Auszahlungen (0 bis 1)
      */
     public Payment(String date, double amount, String description,
-                   double incomingInterest, double outgoingInterest) {
+            double incomingInterest, double outgoingInterest) {
         this(date, amount, description);
         setIncomingInterest(incomingInterest);
         setOutgoingInterest(outgoingInterest);
@@ -64,14 +65,18 @@ public class Payment extends Transaction {
      *
      * @return der Zinssatz für Einzahlungen (0 bis 1)
      */
-    public double getIncomingInterest() { return incomingInterest; }
+    public double getIncomingInterest() {
+        return incomingInterest;
+    }
 
     /**
      * Liefert den Zinssatz für Auszahlungen.
      *
      * @return der Zinssatz für Auszahlungen (0 bis 1)
      */
-    public double getOutgoingInterest() { return outgoingInterest; }
+    public double getOutgoingInterest() {
+        return outgoingInterest;
+    }
 
     // ---------- Setter ----------
     // Wertebereich 0 bis 1, sonst Fehlermeldung und Wert bleibt unverändert
@@ -118,14 +123,16 @@ public class Payment extends Transaction {
     }
 
     // ---------- Berechnung ----------
-    // Einzahlung: Zins wird abgezogen     -> 1000 * (1 - 0.05) =  950
+    // Einzahlung: Zins wird abgezogen -> 1000 * (1 - 0.05) = 950
     // Auszahlung: Zins wird aufgeschlagen -> -1000 * (1 + 0.1) = -1100
     // Alles aus Sicht des Kontos, amount bleibt unverändert
     /**
      * Berechnet den Betrag nach Zinsen, aus Sicht des Kontos.
      * <ul>
-     *   <li>Einzahlung: {@code amount * (1 - incomingInterest)}, z. B. 1000 und 0.05 ergibt 950</li>
-     *   <li>Auszahlung: {@code amount * (1 + outgoingInterest)}, z. B. -1000 und 0.1 ergibt -1100</li>
+     * <li>Einzahlung: {@code amount * (1 - incomingInterest)}, z. B. 1000 und 0.05
+     * ergibt 950</li>
+     * <li>Auszahlung: {@code amount * (1 + outgoingInterest)}, z. B. -1000 und 0.1
+     * ergibt -1100</li>
      * </ul>
      *
      * @return der berechnete Betrag, {@code amount} bleibt unverändert
@@ -139,7 +146,8 @@ public class Payment extends Transaction {
     }
 
     // ---------- Ausgabe ----------
-    // super.toString() liefert Datum, Betrag, Beschreibung -> hier nur das Neue dazu
+    // super.toString() liefert Datum, Betrag, Beschreibung -> hier nur das Neue
+    // dazu
     /**
      * Textdarstellung inklusive beider Zinssätze.
      *

@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 import java.lang.reflect.Type;
 
@@ -14,26 +14,29 @@ import com.google.gson.JsonSerializer;
  * Custom Serializer und Deserializer für {@link Transaction}s mit Gson.
  * Jede Transaktion wird als JSON-Objekt mit zwei Properties gespeichert:
  * <ul>
- *   <li>{@code CLASSNAME}: die konkrete Klasse ({@code Payment}, {@code Transfer},
- *       {@code IncomingTransfer} oder {@code OutgoingTransfer})</li>
- *   <li>{@code INSTANCE}: die Attribute der Transaktion</li>
+ * <li>{@code CLASSNAME}: die konkrete Klasse ({@code Payment}, {@code
+ * Transfer},
+ * {@code IncomingTransfer} oder {@code OutgoingTransfer})</li>
+ * <li>{@code INSTANCE}: die Attribute der Transaktion</li>
  * </ul>
  * Beispiel:
  * <pre>{@code
  * {
- *   "CLASSNAME": "Payment",
- *   "INSTANCE": {
- *     "incomingInterest": 0.05,
- *     "outgoingInterest": 0.1,
- *     "date": "01.11.2026",
- *     "amount": 1000.0,
- *     "description": "Einzahlung"
- *   }
+ * "CLASSNAME": "Payment",
+ * "INSTANCE": {
+ * "incomingInterest": 0.05,
+ * "outgoingInterest": 0.1,
+ * "date": "01.11.2026",
+ * "amount": 1000.0,
+ * "description": "Einzahlung"
+ * }
  * }
  * }</pre>
- * Über {@code CLASSNAME} weiß der Deserializer, welches Objekt er erzeugen muss.
+ * Über {@code CLASSNAME} weiß der Deserializer, welches Objekt er erzeugen
+ * muss.
  * Registriert wird die Klasse mit
- * {@code new GsonBuilder().registerTypeAdapter(Transaction.class, new TransactionSerializer())}.
+ * {@code new GsonBuilder().registerTypeAdapter(Transaction.class, new
+ * TransactionSerializer())}.
  *
  * @author Chakour Bouraima
  * @see PrivateBank

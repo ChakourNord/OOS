@@ -1,7 +1,8 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
- * Interface für alles, wo ein Endbetrag berechnet werden kann (z. B. nach Zinsen).
+ * Interface für alles, wo ein Endbetrag berechnet werden kann (z. B. nach
+ * Zinsen).
  * Umgesetzt wird es in {@link Transaction}, die konkrete Berechnung
  * steht in {@link Payment} und {@link Transfer}.
  *

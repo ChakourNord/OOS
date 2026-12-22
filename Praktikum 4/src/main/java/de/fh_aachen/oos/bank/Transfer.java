@@ -1,4 +1,4 @@
-package de.fh_aachen.oos.bank;
+package src.main.java.de.fh_aachen.oos.bank;
 
 /**
  * Repräsentiert eine Überweisung von {@code sender} an {@code recipient}.
